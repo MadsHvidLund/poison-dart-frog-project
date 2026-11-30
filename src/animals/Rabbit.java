@@ -10,8 +10,8 @@ import java.util.*;
 
 public class Rabbit extends Animals {
     private static final Random rand = new Random();
-    double reproduceChance = 0.07;
-    double burrowChance = 0.04;
+    double reproduceChance = 0.1;
+    double burrowChance = 0.1;
     boolean canBurrow = true;
     int minDieAge = 40;
     int maxDieAge = 45;
@@ -33,30 +33,6 @@ public class Rabbit extends Animals {
                 world.setTile(loc, new Rabbit(5, false, "rabbit", 90,90 ));
                 placed++;
             }
-        }
-    }
-
-    public void move(Rabbit rabbit, World world) {
-        Random rand = new Random();
-        Location loc = world.getCurrentLocation();
-        Set<Location> movementTiles = world.getEmptySurroundingTiles(loc);
-        if (movementTiles.isEmpty()) return;
-        int pick = rand.nextInt(movementTiles.size());
-        int i = 0;
-        Location target = null;
-        for (Location l : movementTiles) {
-            if (i == pick) {
-                target = l;
-            }
-            i++;
-        }
-        if(this.energy > 0) {
-            world.move(rabbit, target);
-            this.decreaseEnergy(2);
-        }
-
-        if(this.age > 10) {
-            this.canReproduce = true;
         }
     }
 
@@ -108,7 +84,6 @@ public class Rabbit extends Animals {
             this.canBurrow = false;
             world.setTile(loc, hole);
         }
-
     }
 
     public void moveToHole(World world) {
@@ -137,7 +112,6 @@ public class Rabbit extends Animals {
     public void stepTowards(World world) {
         move(this, world);
         if (!world.contains(this)) return;
-
         Location loc = world.getLocation(this);
         Object o = world.getNonBlocking(loc);
         if (o != null && o.getClass() == Hole.class) {
@@ -161,6 +135,7 @@ public class Rabbit extends Animals {
     }
 
     public void act(World world) {
+        if (!world.contains(this)) return;
         if (world.isDay()) {
             if (inHole) {
                 exitHole(world);
@@ -170,11 +145,14 @@ public class Rabbit extends Animals {
             eat(this, world);
             reproduce(world);
             die(world);
-            if (!world.contains(this)) return;   // died: stop here
+            if (!world.contains(this)) return;
             burrow(world);
             age();
         } else {
             moveToHole(world);
+            die(world);
+            if (!world.contains(this)) return;
+            burrow(world);
         }
     }
 }
