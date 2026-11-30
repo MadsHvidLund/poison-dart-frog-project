@@ -62,8 +62,7 @@ public class Rabbit extends Animals {
         }
 
         Object o = world.getNonBlocking(loc);
-        if (o instanceof Grass) {
-            Grass grass = (Grass) o;
+        if (o instanceof Grass grass) {
             grass.eaten(world);
             this.energy += 10;
         }
