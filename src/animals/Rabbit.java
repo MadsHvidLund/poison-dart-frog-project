@@ -9,30 +9,25 @@ import plants.Grass;
 import java.util.*;
 
 public class Rabbit extends Animals {
-    private static final Random rand = new Random();
-    double reproduceChance = 0.1;
     double burrowChance = 0.1;
     boolean canBurrow = true;
-    int minDieAge = 40;
-    int maxDieAge = 45;
     Hole rabbitsHole;
     boolean inHole = false;
     Hole currentHole;
 
     public Rabbit(int age, boolean canReproduce, String name, int energy, int maxEnergy) {
         super(age, canReproduce, name, energy, maxEnergy);
+        this.minDieAge = 40;
+        this.maxDieAge = 45;
+        this.reproduceChance = 0.1;
     }
 
     public static void spawn(int amount, World world) {
-        int size = world.getSize();
         int placed = 0;
         while (placed < amount) {
-            Location loc = new Location(rand.nextInt(size), rand.nextInt(size));
-            if (world.isTileEmpty(loc)) {
-
-                world.setTile(loc, new Rabbit(5, false, "rabbit", 90,90 ));
-                placed++;
-            }
+            Rabbit rabbit = new Rabbit(5, false, "rabbit", 90,90 );
+            world.setTile(randomFreeTile(world), rabbit);
+            placed++;
         }
     }
 
@@ -64,16 +59,7 @@ public class Rabbit extends Animals {
         }
     }
 
-    @Override
-    public void die(World world) {
-        Random rand = new Random();
-        if(this.energy <= 0 || this.age > rand.nextInt(minDieAge, maxDieAge)) {
-            world.delete(this);
-        }
-    }
-
     public void burrow(World world) {
-        Random rand = new Random();
         if (!this.canBurrow || this.inHole) {
             return;
         }
@@ -144,13 +130,13 @@ public class Rabbit extends Animals {
             move(this, world);
             eat(this, world);
             reproduce(world);
-            die(world);
+            checkDeath(world);
             if (!world.contains(this)) return;
             burrow(world);
             age();
         } else {
             moveToHole(world);
-            die(world);
+            checkDeath(world);
             if (!world.contains(this)) return;
             burrow(world);
         }

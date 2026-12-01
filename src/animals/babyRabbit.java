@@ -10,7 +10,7 @@ public class babyRabbit extends Rabbit {
     }
     public void act(World world) {
         super.act(world);
-        if (world.isOnTile(this) && this.age >= 5) {   // still alive and old enough
+        if (world.contains(this) && world.isOnTile(this) && this.age >= 5 ) {
             growUp(world);
         }
     }

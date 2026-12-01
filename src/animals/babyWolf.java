@@ -29,7 +29,7 @@ public class babyWolf extends Wolf {
     }
 
     @Override
-    public boolean hunt(Wolf wolf, World world) {
+    public boolean hunt(World world) {
         return false;
     }
     @Override

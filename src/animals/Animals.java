@@ -10,12 +10,14 @@ import java.util.Set;
 
 
 public abstract class Animals extends WorldObject implements Actor {
-    private static final Random rand = new Random();
     int age;
     boolean canReproduce;
     String name;
     int energy;
     int maxEnergy;
+    int minDieAge;
+    int maxDieAge;
+    double reproduceChance;
 
     public Animals(int age, boolean canReproduce, String name, int energy, int maxEnergy) {
         this.age = age;
@@ -68,6 +70,18 @@ public abstract class Animals extends WorldObject implements Actor {
 
         if(this.age > 10) {
             this.canReproduce = true;
+        }
+    }
+
+    protected int distance(Location a, Location b) {
+        return Math.max(Math.abs(a.getX() - b.getX()), Math.abs(a.getY() - b.getY()));
+    }
+
+
+
+    protected void checkDeath(World world) {
+        if(this.energy <= 0 || this.age > rand.nextInt(this.minDieAge, this.maxDieAge)) {
+            die(world);
         }
     }
 

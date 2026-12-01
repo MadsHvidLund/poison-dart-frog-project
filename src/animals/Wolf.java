@@ -6,12 +6,7 @@ import itumulator.world.World;
 import java.util.*;
 import animals.Rabbit;
 
-public class Wolf extends Animals {
-    private static final Random rand = new Random();
-    double reproduceChance = 0.05;
-    int minDieAge = 40;
-    int maxDieAge = 45;
-    double eatChance = 0.5;
+public class Wolf extends Predator {
     boolean inHome = false;
     double burrowChance = 0.1;
     Hole currentHome;
@@ -19,20 +14,21 @@ public class Wolf extends Animals {
 
     public Wolf(int age, boolean canReproduce, String name, int energy, int maxEnergy) {
         super(age, canReproduce, name, energy, maxEnergy);
+        preyTypes.add(Rabbit.class);
+        this.minDieAge = 40;
+        this.maxDieAge = 45;
+        this.reproduceChance = 0.1;
+        this.eatChance = 0.3;
     }
 
     public static void spawn(int amount, World world) {
-        int size = world.getSize();
         int placed = 0;
         Pack pack = new Pack();
         while (placed < amount) {
-            Location loc = new Location(rand.nextInt(size), rand.nextInt(size));
-            if (world.isTileEmpty(loc)) {
-                Wolf wolf = new Wolf(5, false, "wolf", 90, 90);
-                world.setTile(loc, wolf);
-                placed++;
-                pack.add(wolf);
-            }
+            Wolf wolf = new Wolf(5, false, "wolf", 90, 90);
+            world.setTile(randomFreeTile(world), wolf);
+            placed++;
+            pack.add(wolf);
         }
     }
 
@@ -50,51 +46,8 @@ public class Wolf extends Animals {
         this.decreaseEnergy(20);
         enemy.decreaseEnergy(20);
 
-        this.die(world);
-        enemy.die(world);
-    }
-
-    public boolean hunt(Wolf wolf, World world) {
-        if (!world.contains(this) || !world.isOnTile(this)) return false;
-        Location loc = world.getLocation(this);
-        Set<Rabbit> prey = world.getAll(Rabbit.class, world.getSurroundingTiles(loc, 10));
-        if (prey.isEmpty()) return false;
-
-        Rabbit victim = null;
-        int nearest = Integer.MAX_VALUE;
-        for (Rabbit r : prey) {
-            Location l = world.getLocation(r);
-            int d = Math.max(Math.abs(l.getX() - loc.getX()), Math.abs(l.getY() - loc.getY()));
-            if (d < nearest) {
-                nearest = d;
-                victim = r;
-            }
-        }
-        Location preyLoc = world.getLocation(victim);
-
-        if (world.getSurroundingTiles(loc, 1).contains(preyLoc)) {
-            if (rand.nextDouble() < eatChance) {
-                world.delete(victim);
-                world.move(this, preyLoc);
-                this.increaseEnergy(30);
-            }
-            return true;
-        }
-
-        Location step = null;
-        int best = Integer.MAX_VALUE;
-        for (Location t : world.getEmptySurroundingTiles(loc)) {
-            int d = Math.max(Math.abs(t.getX() - preyLoc.getX()), Math.abs(t.getY() - preyLoc.getY()));
-            if (d < best) {
-                best = d;
-                step = t;
-            }
-        }
-        if (step != null) {
-            world.move(this, step);
-            decreaseEnergy(2);
-        }
-        return true;
+        this.checkDeath(world);
+        enemy.checkDeath(world);
     }
 
     public void moveTowardsPack(Wolf wolf, World world) {
@@ -115,7 +68,7 @@ public class Wolf extends Animals {
         Location step = null;
         int best = Integer.MAX_VALUE;
         for (Location t : world.getEmptySurroundingTiles(loc)) {
-            int d = Math.max(Math.abs(t.getX() - leaderLoc.getX()), Math.abs(t.getY() - leaderLoc.getY()));
+            int d = distance(t, leaderLoc);
             if (d < best) {
                 best = d;
                 step = t;
@@ -200,10 +153,9 @@ public class Wolf extends Animals {
 
     @Override
     public void die(World world) {
-        if (energy <= 0 || age >= maxDieAge) {
-            pack.remove(this);
-            world.delete(this);
-        }
+        pack.remove(this);
+        super.die(world);
+
     }
 
     public void act(World world) {
@@ -213,21 +165,21 @@ public class Wolf extends Animals {
                 exitHome(world);
                 return;
             }
-
             checkFight(world);
             if (!world.contains(this)) return;
-            if (!hunt(this, world)) {
+            if (!hunt(world)) {
                 moveTowardsPack(this, world);
             }
             age();
-            die(world);
+            checkDeath(world);
             if (!world.contains(this)) return;
             burrow(world);
         } else {
             moveToHole(world);
-            die(world);
+            checkDeath(world);
             if (!world.contains(this)) return;
             if (inHome) reproduce(world);
         }
     }
 }
+
