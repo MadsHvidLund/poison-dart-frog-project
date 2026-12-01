@@ -8,6 +8,7 @@ import plants.Grass;
 
 import java.util.*;
 
+
 public class Rabbit extends Animals {
     double burrowChance = 0.1;
     boolean canBurrow = true;

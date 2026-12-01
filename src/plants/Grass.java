@@ -6,7 +6,6 @@ import itumulator.world.NonBlocking;
 import itumulator.world.World;
 import java.util.*;
 
-
 public class Grass extends WorldObject implements NonBlocking {
     private static final Random rand = new Random();
     private static final double GROW_CHANCE = 0.03;
@@ -49,6 +48,8 @@ public class Grass extends WorldObject implements NonBlocking {
         plant(world, target);
     }
 
+    //Statisk hjælpe funktion, så hverken spawn og grow begge skal check fletter og derefter placere græs.
+    //Nu sker det hele indeni plant() istedet.
     private static boolean plant(World world, Location loc) {
         if (world.containsNonBlocking(loc)) {
             return false;
