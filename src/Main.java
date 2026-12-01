@@ -25,7 +25,7 @@ public class Main {
         Berry.spawn(3, w);
         setDisplay(p, Grass.class, Color.green, "grass");
         setDisplay(p, Rabbit.class, Color.white, "rabbit-large");
-        setDisplay(p, babyRabbit.class, Color.white, "rabbit-small");
+        setDisplay(p, BabyRabbit.class, Color.white, "rabbit-small");
         setDisplay(p, Hole.class, Color.white, "hole-small");
         setDisplay(p, Wolf.class, Color.white, "wolf");
         setDisplay(p, babyWolf.class, Color.white, "wolf-small");

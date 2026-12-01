@@ -55,7 +55,7 @@ public class Rabbit extends Animals {
             if (free.isEmpty()) return;
 
             Location babyLoc = free.get(rand.nextInt(free.size()));
-            world.setTile(babyLoc, new babyRabbit(0, false, "BabyRabbit", 100, 100));
+            world.setTile(babyLoc, new BabyRabbit(0, false, "BabyRabbit", 100, 100));
             this.energy -= 30;
         }
     }
