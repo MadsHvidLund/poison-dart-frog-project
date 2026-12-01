@@ -13,7 +13,6 @@ import itumulator.world.World;
 public class Main {
     public static void main(String[] args) {
 
-
         int size = 8;
         Program p = new Program(size, 800, 400);
         World w = p.getWorld();
