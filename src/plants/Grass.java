@@ -8,7 +8,7 @@ import java.util.*;
 
 public class Grass extends WorldObject implements NonBlocking {
     private static final Random rand = new Random();
-    private static final double GROW_CHANCE = 0.1;
+    private static final double GROW_CHANCE = 0.03;
     private static final int MIN_GRASS = 2;
     private static final int REGROW_AMOUNT = 2;
 
