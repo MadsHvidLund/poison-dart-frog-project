@@ -9,8 +9,8 @@ import itumulator.executable.DynamicDisplayInformationProvider;
 
 import java.awt.*;
 
-public class Berry extends WorldObject implements NonBlocking, DynamicDisplayInformationProvider {
-    private static final double GROW_CHANCE = 0.4;
+public class Berry extends WorldObject implements DynamicDisplayInformationProvider {
+    private static final double GROW_CHANCE = 1;
     boolean hasBerries = true;
 
     @Override
@@ -39,6 +39,17 @@ public class Berry extends WorldObject implements NonBlocking, DynamicDisplayInf
             hasBerries = true;
         }
     }
+
+    public boolean getHasBerries() {
+        if(hasBerries) {
+            return true;
+        }
+        else {
+            return false;
+        }
+    }
+
+
 
     private static boolean plant(World world, Location loc) {
         if (world.containsNonBlocking(loc)) {

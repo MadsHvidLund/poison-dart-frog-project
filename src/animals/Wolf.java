@@ -1,31 +1,45 @@
 package animals;
 
 import Homes.Hole;
+import itumulator.executable.DisplayInformation;
+import itumulator.executable.DynamicDisplayInformationProvider;
 import itumulator.world.Location;
 import itumulator.world.World;
+
+import java.awt.*;
 import java.util.*;
+import java.util.List;
 import animals.Rabbit;
 
-public class Wolf extends Predator {
+public class Wolf extends Predator implements DynamicDisplayInformationProvider {
     boolean inHome = false;
     double burrowChance = 0.1;
     Hole currentHome;
     Pack pack;
+    boolean wolfSleep = false;
 
-    public Wolf(int age, boolean canReproduce, String name, int energy, int maxEnergy) {
-        super(age, canReproduce, name, energy, maxEnergy);
+    public Wolf(int age, boolean canReproduce, String name, int energy, int maxEnergy, int carcassSize) {
+        super(age, canReproduce, name, energy, maxEnergy, carcassSize);
         preyTypes.add(Rabbit.class);
         this.minDieAge = 40;
         this.maxDieAge = 45;
         this.reproduceChance = 0.1;
         this.eatChance = 0.3;
+        this.carcassSize = 0;
+    }
+    @Override
+    public DisplayInformation getInformation() {
+        if(wolfSleep) {
+            return new DisplayInformation(Color.white, "wolf-sleeping");
+        }
+        return new DisplayInformation(Color.white, "wolf");
     }
 
     public static void spawn(int amount, World world) {
         int placed = 0;
         Pack pack = new Pack();
         while (placed < amount) {
-            Wolf wolf = new Wolf(5, false, "wolf", 90, 90);
+            Wolf wolf = new Wolf(5, false, "wolf", 90, 90, 0);
             world.setTile(randomFreeTile(world), wolf);
             placed++;
             pack.add(wolf);
@@ -42,6 +56,7 @@ public class Wolf extends Predator {
             }
         }
     }
+
     public void fight(Wolf enemy, World world) {
         this.decreaseEnergy(20);
         enemy.decreaseEnergy(20);
@@ -62,22 +77,7 @@ public class Wolf extends Predator {
             return;
         }
 
-        Location loc = world.getLocation(this);
-        Location leaderLoc = world.getLocation(leader);
-
-        Location step = null;
-        int best = Integer.MAX_VALUE;
-        for (Location t : world.getEmptySurroundingTiles(loc)) {
-            int d = distance(t, leaderLoc);
-            if (d < best) {
-                best = d;
-                step = t;
-            }
-        }
-        if (step != null) {
-            world.move(this, step);
-            decreaseEnergy(2);
-        }
+        stepToward(world, world.getLocation(leader));
     }
 
     public void burrow(World world) {
@@ -91,40 +91,23 @@ public class Wolf extends Predator {
         }
     }
 
-    public void moveToHole(World world) {
-        if (inHome) return;
-
-        if (pack.getHome() == null) {
-            moveTowardsPack(this, world);
-            return;
-        }
-
+    public boolean moveToHome(World world) {
+        if (inHome) return true;
         Location loc = world.getLocation(this);
-        Location holeLoc = pack.getHome();
 
-        if (!loc.equals(holeLoc)) {
-            if (!world.isTileEmpty(holeLoc)) {
-                stepTowards(world);
-                return;
-            }
-            world.move(this, holeLoc);
-        }
-        canReproduce = true;
-        world.remove(this);
-        inHome = true;
-    }
-
-    public void stepTowards(World world) {
-        move(this, world);
-        if (!world.contains(this)) return;
-        Location loc = world.getLocation(this);
-        Object o = world.getNonBlocking(loc);
-        if (o != null && o.getClass() == Hole.class) {
+        if(pack.getHome() == null) return false;
+        Location homeLoc = pack.getHome();
+        if (loc.equals(homeLoc)) {
+            inHome = true;
+            canReproduce = true;
             world.remove(this);
-            this.inHome = true;
-            this.canReproduce = true;
+            return true;
         }
+        stepToward(world, homeLoc);
+        return true;
     }
+
+
 
     public void exitHome(World world) {
         Location holeLoc = pack.getHome();
@@ -144,7 +127,7 @@ public class Wolf extends Predator {
             if (free.isEmpty()) return;
 
             Location babyLoc = free.get(rand.nextInt(free.size()));
-            babyWolf baby = new babyWolf(0, false, "BabyWolf", 100, 100);
+            babyWolf baby = new babyWolf(0, false, "BabyWolf", 100, 100, 0);
             world.setTile(babyLoc, baby);
             pack.add(baby);
             this.energy -= 30;
@@ -156,18 +139,20 @@ public class Wolf extends Predator {
         pack.remove(this);
         super.die(world);
 
+
     }
 
     public void act(World world) {
         if (!world.contains(this)) return;
         if (world.isDay()) {
+            wolfSleep = false;
             if (inHome) {
                 exitHome(world);
                 return;
             }
             checkFight(world);
             if (!world.contains(this)) return;
-            if (!hunt(world)) {
+            if (!seekCarcass(world) && !hunt(world)) {
                 moveTowardsPack(this, world);
             }
             age();
@@ -175,10 +160,16 @@ public class Wolf extends Predator {
             if (!world.contains(this)) return;
             burrow(world);
         } else {
-            moveToHole(world);
-            checkDeath(world);
-            if (!world.contains(this)) return;
-            if (inHome) reproduce(world);
+            if (pack.getHome() == null) {
+                wolfSleep = true;
+                checkDeath(world);
+            }
+            else {
+                moveToHome(world);
+                checkDeath(world);
+                if (!world.contains(this)) return;
+                if (inHome) reproduce(world);
+            }
         }
     }
 }
