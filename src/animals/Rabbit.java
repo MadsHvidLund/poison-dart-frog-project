@@ -16,7 +16,6 @@ import java.util.List;
 
 public class Rabbit extends Animals implements DynamicDisplayInformationProvider {
     double burrowChance = 0.1;
-    boolean canBurrow = true;
     Hole rabbitsHole;
     boolean inHole = false;
     Hole currentHole;
@@ -79,14 +78,13 @@ public class Rabbit extends Animals implements DynamicDisplayInformationProvider
     }
 
     public void burrow(World world) {
-        if (!this.canBurrow || this.inHole) {
+        if (this.inHole || this.rabbitsHole != null) {
             return;
         }
         Location loc = world.getLocation(this);
         if(rand.nextDouble() <= burrowChance && !world.containsNonBlocking(loc)) {
             Hole hole = new Hole();
             rabbitsHole = hole;
-            this.canBurrow = false;
             world.setTile(loc, hole);
         }
     }

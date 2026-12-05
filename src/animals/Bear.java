@@ -40,13 +40,16 @@ public class Bear extends Predator implements DynamicDisplayInformationProvider 
     public static void spawn(int amount, World world) {
         int placed = 0;
         while (placed < amount) {
-            Location tile = randomFreeTile(world);
-            Bear bear = new Bear(5, false, "bear", 90, 90, 1);
-            world.setTile(tile, bear);
-            bear.homeArea = world.getSurroundingTiles(tile, 2);
-            bear.homeArea.add(tile);
+            spawnAt(world, randomFreeTile(world));
             placed++;
         }
+    }
+
+    public static void spawnAt(World world, Location tile) {
+        Bear bear = new Bear(5, false, "bear", 90, 90, 1);
+        world.setTile(tile, bear);
+        bear.homeArea = world.getSurroundingTiles(tile, 2);
+        bear.homeArea.add(tile);
     }
 
     public void moveInArea(World world) {

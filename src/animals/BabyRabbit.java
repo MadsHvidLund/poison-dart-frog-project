@@ -30,6 +30,8 @@ public class BabyRabbit extends Rabbit {
     private void growUp(World world) {
         Location loc = world.getLocation(this);
         world.delete(this);
-        world.setTile(loc, new Rabbit(this.age, true, "rabbit", this.energy, this.maxEnergy, this.carcassSize));
+        Rabbit adult = new Rabbit(this.age, true, "rabbit", this.energy, this.maxEnergy, this.carcassSize);
+        adult.rabbitsHole = this.rabbitsHole;
+        world.setTile(loc, adult);
     }
 }

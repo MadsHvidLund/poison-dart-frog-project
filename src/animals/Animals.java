@@ -128,8 +128,6 @@ public abstract class Animals extends WorldObject implements Actor {
         return true;
     }
 
-
-
     protected void checkDeath(World world) {
         if(this.energy <= 0 || this.age > rand.nextInt(this.minDieAge, this.maxDieAge)) {
             die(world);

@@ -1,6 +1,6 @@
 package animals;
 
-import Homes.Hole;
+import Homes.Den;
 import itumulator.executable.DisplayInformation;
 import itumulator.executable.DynamicDisplayInformationProvider;
 import itumulator.world.Location;
@@ -14,7 +14,6 @@ import animals.Rabbit;
 public class Wolf extends Predator implements DynamicDisplayInformationProvider {
     boolean inHome = false;
     double burrowChance = 0.1;
-    Hole currentHome;
     Pack pack;
     boolean wolfSleep = false;
 
@@ -86,7 +85,7 @@ public class Wolf extends Predator implements DynamicDisplayInformationProvider 
 
         Location loc = world.getLocation(this);
         if (rand.nextDouble() <= burrowChance && !world.containsNonBlocking(loc)) {
-            world.setTile(loc, new Hole());
+            world.setTile(loc, new Den());
             pack.setHome(loc);
         }
     }
@@ -120,6 +119,7 @@ public class Wolf extends Predator implements DynamicDisplayInformationProvider 
 
     public void reproduce(World world) {
         if (!this.canReproduce || this.energy <= 30) return;
+        if (!hasPackMateInHome()) return;
         Location loc = pack.getHome();
 
         if (rand.nextDouble() < reproduceChance) {
@@ -132,6 +132,15 @@ public class Wolf extends Predator implements DynamicDisplayInformationProvider 
             pack.add(baby);
             this.energy -= 30;
         }
+    }
+
+    private boolean hasPackMateInHome() {
+        for (Wolf member : pack.getMembers()) {
+            if (member != this && member.inHome) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

@@ -16,25 +16,36 @@ public class Carcass extends WorldObject implements DynamicDisplayInformationPro
     int decay;
     boolean hasFungi = false;
     double gainFungiChance = 0.01;
-    public Carcass() {
-    }
-
-    public static void spawn(World world, int size, Location loc) {
-        Carcass carcass = new Carcass();
+    public Carcass(int size) {
         if (size == 0) {
-            carcass.eatPoint = 12;
-            carcass.decay = 20;
-            carcass.isSmall = true;
-            carcass.originalIsSmall = true;
+            eatPoint = 12;
+            decay = 20;
+            isSmall = true;
+            originalIsSmall = true;
         }
         else {
-            carcass.eatPoint = 24;
-            carcass.decay = 40;
-            carcass.isSmall = false;
-            carcass.originalIsSmall = false;
+            eatPoint = 24;
+            decay = 40;
+            isSmall = false;
+            originalIsSmall = false;
         }
+    }
 
+    public static Carcass spawn(World world, int size, Location loc) {
+        Carcass carcass = new Carcass(size);
         world.setTile(loc, carcass);
+        return carcass;
+    }
+
+    public static void spawn(int amount, World world, boolean withFungi) {
+        int placed = 0;
+        while (placed < amount) {
+            Carcass carcass = spawn(world, 0, randomFreeTile(world));
+            if (withFungi) {
+                carcass.gainFungi(world);
+            }
+            placed++;
+        }
     }
 
     public void decay(World world) {

@@ -1,5 +1,6 @@
 package InputTest;
 
+import itumulator.world.Location;
 import org.junit.jupiter.api.Test;
 import util.InputLine;
 
@@ -38,26 +39,71 @@ public class InputLineTest {
     }
 
     @Test
-    void extraWordBeforeSpawnAmountIsSkipped() {
+    void extraWordBeforeSpawnAmountIsPartOfType() {
         int expectedMinAmount = 5;
         int expectedMaxAmount = 10;
 
         InputLine line = new InputLine("carcass fungi 5-10");
 
-        assertEquals("carcass", line.getObjectType());
+        assertEquals("carcass fungi", line.getObjectType());
         assertEquals(expectedMinAmount, line.getMinAmountToSpawn());
         assertEquals(expectedMaxAmount, line.getMaxAmountToSpawn());
     }
 
     @Test
-    void positionAfterSpawnAmountIsIgnored() {
+    void positionAfterSpawnAmountIsRead() {
         int expectedAmount = 1;
+        Location expectedLocation = new Location(3, 5);
 
         InputLine line = new InputLine("bear 1 (3,5)");
 
         assertEquals("bear", line.getObjectType());
         assertEquals(expectedAmount, line.getMinAmountToSpawn());
         assertEquals(expectedAmount, line.getMaxAmountToSpawn());
+        assertEquals(expectedLocation, line.getLocation());
+    }
+
+    @Test
+    void lineWithoutPositionHasNoLocation() {
+        InputLine line = new InputLine("bear 1");
+
+        assertNull(line.getLocation());
+    }
+
+    @Test
+    void extraSpacesBetweenWordsAreIgnored() {
+        int expectedMinAmount = 5;
+        int expectedMaxAmount = 10;
+
+        InputLine line = new InputLine("carcass  fungi  5-10");
+
+        assertEquals("carcass fungi", line.getObjectType());
+        assertEquals(expectedMinAmount, line.getMinAmountToSpawn());
+        assertEquals(expectedMaxAmount, line.getMaxAmountToSpawn());
+    }
+
+    @Test
+    void positionWithSpaceIsRead() {
+        Location expectedLocation = new Location(3, 5);
+
+        InputLine line = new InputLine("bear 1 (3, 5)");
+
+        assertEquals(expectedLocation, line.getLocation());
+    }
+
+    @Test
+    void positionWithoutParenthesesThrows() {
+        assertThrows(IllegalArgumentException.class, () -> new InputLine("bear 1 (3,5"));
+    }
+
+    @Test
+    void positionWithLettersThrows() {
+        assertThrows(IllegalArgumentException.class, () -> new InputLine("bear 1 (a,b)"));
+    }
+
+    @Test
+    void positionWithMoreThanOneObjectThrows() {
+        assertThrows(IllegalArgumentException.class, () -> new InputLine("bear 2 (3,5)"));
     }
 
     @Test
