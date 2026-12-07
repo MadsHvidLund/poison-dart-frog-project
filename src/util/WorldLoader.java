@@ -1,6 +1,7 @@
 package util;
 
 import Carcass.Carcass;
+import Homes.Den;
 import Homes.Hole;
 import animals.Bear;
 import animals.Rabbit;
@@ -11,10 +12,15 @@ import plants.Grass;
 import java.util.HashMap;
 import java.util.Random;
 
+/**
+ * Fylder en verden med det en inputfil beskriver.
+ * Hvert typenavn fra filen (fx "grass" eller "wolf") er koblet til den metode der sætter typen ind.
+ */
 public class WorldLoader {
     private static final Random rand = new Random();
     private static final HashMap<String, Spawner> spawners = spawners();
 
+    /** Laver tabellen der kobler hvert typenavn fra filen til den metode der sætter typen ind. */
     private static HashMap<String, Spawner> spawners() {
         HashMap<String, Spawner> spawners = new HashMap<>();
         spawners.put("grass", (amount, world) -> Grass.spawn(amount, world));
@@ -28,9 +34,15 @@ public class WorldLoader {
         spawners.put("carcass fungi", (amount, world) -> Carcass.spawn(amount, world, true));
 
         spawners.put("burrow", (amount, world) -> Hole.spawn(amount, world));
+        spawners.put("den", (amount, world) -> Den.spawn(amount, world));
         return spawners;
     }
 
+    /**
+     * Går alle linjer i filen igennem. For hver linje trækkes et tilfældigt antal mellem
+     * mindste og største antal, og så mange sættes ind. En bjørn med en position sættes på
+     * netop det felt. Står der en type vi ikke kender, giver det en fejl.
+     */
     public static void populate(World world, InputFile input) {
         for (InputLine line : input.getLines()) {
             int minAmount = line.getMinAmountToSpawn();

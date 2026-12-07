@@ -6,6 +6,10 @@ import itumulator.world.World;
 
 import java.awt.*;
 
+/**
+ * En kaninunge gør det samme som en voksen kanin,
+ * men når den er 5 år, vokser den op og bliver til en voksen kanin.
+ */
 public class BabyRabbit extends Rabbit {
 
     public BabyRabbit(int age, boolean canReproduce, String name, int energy, int maxEnergy, int carcassSize) {
@@ -20,6 +24,7 @@ public class BabyRabbit extends Rabbit {
         return new DisplayInformation(Color.white, "rabbit-small");
     }
 
+    /** Gør det samme som en voksen kanin. Er ungen 5 år eller ældre, vokser den op. */
     public void act(World world) {
         super.act(world);
         if (world.contains(this) && this.age >= 5) {
@@ -27,6 +32,10 @@ public class BabyRabbit extends Rabbit {
         }
     }
 
+    /**
+     * Skifter ungen ud med en voksen kanin på samme felt.
+     * Den voksne beholder ungens alder, energi og hul.
+     */
     private void growUp(World world) {
         Location loc = world.getLocation(this);
         world.delete(this);

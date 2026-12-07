@@ -2,12 +2,21 @@ package util;
 
 import itumulator.world.Location;
 
+/**
+ * Én linje fra en inputfil, fx "grass 3", "rabbit 2-5" eller "bear 1 (3,4)".
+ * Gemmer typen, det mindste og største antal og en position hvis der står en.
+ */
 public class InputLine {
     private String objectType;
     private int minAmountToSpawn;
     private int maxAmountToSpawn;
     private Location location;
 
+    /**
+     * Deler linjen op i ord. Ordene før tallet er typen (fx "carcass fungi").
+     * Tallet er et antal eller et interval som 2-5, og til sidst kan der stå en position.
+     * Giver en fejl hvis linjen ikke kan læses.
+     */
     public InputLine(String line) {
         String[] words = line.trim().toLowerCase().split("\\s+");
         objectType = words[0];
@@ -56,6 +65,7 @@ public class InputLine {
         }
     }
 
+    /** Læser en position skrevet som (x,y). Giver en fejl hvis den er skrevet forkert. */
     private Location parseLocation(String position, String line) {
         String errorMessage = "Position must be written as (x,y), but was \"" + position + "\" in line: \"" + line + "\"";
         if (!position.startsWith("(") || !position.endsWith(")")) {
@@ -74,6 +84,7 @@ public class InputLine {
         }
     }
 
+    /** Laver teksten om til et heltal. Giver en fejl med hele linjen hvis det ikke er et tal. */
     private int parseSpawnAmount(String text, String line) {
         try {
             return Integer.parseInt(text);

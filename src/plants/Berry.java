@@ -9,10 +9,15 @@ import itumulator.executable.DynamicDisplayInformationProvider;
 
 import java.awt.*;
 
+/**
+ * En bærbusk. Bjørne kan spise bærrene,
+ * og så vokser der nye bær frem i starten af en ny dag.
+ */
 public class Berry extends WorldObject implements DynamicDisplayInformationProvider {
     private static final double GROW_CHANCE = 1;
     boolean hasBerries = true;
 
+    /** Hver runde tjekker busken om bærrene skal vokse frem igen. */
     @Override
     public void act(World world) {
         regrow(world);
@@ -25,6 +30,7 @@ public class Berry extends WorldObject implements DynamicDisplayInformationProvi
         return new DisplayInformation(Color.white, "bush");
     }
 
+    /** Planter et antal buske på tilfældige frie felter. */
     public static void spawn(int amount, World world) {
         int placed = 0;
         while (placed < amount) {
@@ -34,6 +40,7 @@ public class Berry extends WorldObject implements DynamicDisplayInformationProvi
         }
     }
 
+    /** Er bærrene spist, vokser der nye frem i starten af den næste dag. */
     public void regrow(World world) {
         if(world.getCurrentTime() == 1 && !hasBerries && rand.nextDouble() < GROW_CHANCE) {
             hasBerries = true;
@@ -51,6 +58,7 @@ public class Berry extends WorldObject implements DynamicDisplayInformationProvi
 
 
 
+    /** Planter en busk på feltet hvis der ikke ligger noget på jorden. Giver true hvis det lykkedes. */
     private static boolean plant(World world, Location loc) {
         if (world.containsNonBlocking(loc)) {
             return false;
@@ -59,6 +67,7 @@ public class Berry extends WorldObject implements DynamicDisplayInformationProvi
         return true;
     }
 
+    /** Et dyr spiser bærrene så busken er tom. Giver false hvis der ingen bær var. */
     public boolean eaten(World world) {
         if(!hasBerries) return false;
         this.hasBerries = false;

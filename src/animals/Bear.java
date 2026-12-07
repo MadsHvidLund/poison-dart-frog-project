@@ -12,6 +12,10 @@ import java.awt.*;
 import java.util.List;
 import java.util.Random;
 import java.util.*;
+/**
+ * En bjørnmhar sit eget område omkring det sted hvor den spawner, og bliver inden for det område.
+ * Om dagen spiser den ådsler og bær eller jager kaniner eller ulve. Om natten sover den.
+ */
 public class Bear extends Predator implements DynamicDisplayInformationProvider {
     boolean inHome = false;
     Set<Location> homeArea = new HashSet<>();
@@ -37,6 +41,7 @@ public class Bear extends Predator implements DynamicDisplayInformationProvider 
         return new DisplayInformation(Color.white, "bear");
     }
 
+    /** Sætter et antal bjørne på tilfældige frie felter. */
     public static void spawn(int amount, World world) {
         int placed = 0;
         while (placed < amount) {
@@ -45,6 +50,10 @@ public class Bear extends Predator implements DynamicDisplayInformationProvider 
         }
     }
 
+    /**
+     * Sætter en bjørn på et bestemt felt. Feltet og alle felter
+     * op til 2 skridt væk bliver bjørnens område.
+     */
     public static void spawnAt(World world, Location tile) {
         Bear bear = new Bear(5, false, "bear", 90, 90, 1);
         world.setTile(tile, bear);
@@ -52,6 +61,7 @@ public class Bear extends Predator implements DynamicDisplayInformationProvider 
         bear.homeArea.add(tile);
     }
 
+    /** Flytter bjørnen til et tilfældigt tomt felt inde i dens område. */
     public void moveInArea(World world) {
         if (this.energy <= 0) return;
 
@@ -72,6 +82,10 @@ public class Bear extends Predator implements DynamicDisplayInformationProvider 
         }
     }
 
+    /**
+     * Leder efter en busk med bær i bjørnens område. Står bjørnen ved siden af, spiser den
+     * bærrene og får 20 energi. Ellers går den et skridt mod busken. Giver false hvis der ingen bær er.
+     */
     public boolean seekBerries(World world) {
         Location loc = world.getLocation(this);
 
@@ -88,11 +102,16 @@ public class Bear extends Predator implements DynamicDisplayInformationProvider 
         return stepToward(world, bushLoc);
     }
 
+    /** Bjørnen må kun gå ind på felter i sit eget område. */
     @Override
     protected boolean canEnter(Location loc) {
         return homeArea.contains(loc);
     }
 
+    /**
+     * Det bjørnen gør hver runde. Om dagen prøver den først at spise et ådsel, så bær og så at jage.
+     * Kan den ingen af delene, går den rundt i sit område.
+     */
     public void act(World world) {
         if (world.isDay()) {
             isSleeping = false;

@@ -14,6 +14,10 @@ import java.util.*;
 import java.util.List;
 
 
+/**
+ * Om dagen spiser den græs, går rundt, får unger og kan grave et hul.
+ * Om natten går den ned i sit hul og sover.
+ */
 public class Rabbit extends Animals implements DynamicDisplayInformationProvider {
     double burrowChance = 0.1;
     Hole rabbitsHole;
@@ -36,6 +40,7 @@ public class Rabbit extends Animals implements DynamicDisplayInformationProvider
         }
         return new DisplayInformation(Color.white, "rabbit-large");
     }
+    /** Sætter et antal kaniner på tilfældige frie felter. */
     public static void spawn(int amount, World world) {
         int placed = 0;
         while (placed < amount) {
@@ -45,6 +50,11 @@ public class Rabbit extends Animals implements DynamicDisplayInformationProvider
         }
     }
 
+    /**
+     * Står kaninen på græs, spiser den det og får 20 energi.
+     * Ellers går den et skridt mod det nærmeste græs inden for 4 felter.
+     * Giver false hvis der ikke er noget græs i nærheden.
+     */
     public boolean seekGrass(World world) {
         Location loc = world.getLocation(this);
 
@@ -61,6 +71,10 @@ public class Rabbit extends Animals implements DynamicDisplayInformationProvider
         return stepToward(world, world.getLocation(grass));
     }
 
+    /**
+     * Kan kaninen få unger, har den over 30 energi og står der en anden kanin ved siden af,
+     * får den med en vis chance en unge på et tomt nabofelt. Det koster 30 energi.
+     */
     public void reproduce(World world) {
         if (!this.canReproduce || this.energy <= 30) return;
         Location loc = world.getLocation(this);
@@ -77,6 +91,10 @@ public class Rabbit extends Animals implements DynamicDisplayInformationProvider
         }
     }
 
+    /**
+     * Har kaninen ikke et hul, graver den med en lille chance et nyt hul der hvor den står.
+     * Det sker kun hvis der ikke allerede ligger noget på jorden.
+     */
     public void burrow(World world) {
         if (this.inHole || this.rabbitsHole != null) {
             return;
@@ -89,6 +107,10 @@ public class Rabbit extends Animals implements DynamicDisplayInformationProvider
         }
     }
 
+    /**
+     * Går et skridt mod kaninens hul. Har den intet hul, tager den det nærmeste inden for 4 felter.
+     * Står den på hullet, går den ned i det og forsvinder fra kortet. Giver false hvis der ikke er noget hul.
+     */
     public boolean moveToHole(World world) {
         if (inHole) return true;
         Location loc = world.getLocation(this);
@@ -109,6 +131,7 @@ public class Rabbit extends Animals implements DynamicDisplayInformationProvider
         return true;
     }
 
+    /** Kaninen kommer op af hullet igen hvis der ikke står noget oven på hullet. */
     public void exitHole(World world) {
         Location holeLoc = world.getLocation(currentHole);
         if (world.isTileEmpty(holeLoc)) {
@@ -122,6 +145,11 @@ public class Rabbit extends Animals implements DynamicDisplayInformationProvider
        super.die(world);
     }
 
+    /**
+     * Det kaninen gør hver runde. Om dagen kommer den op af hullet, spiser græs eller går rundt,
+     * prøver at få unger, graver måske et hul og bliver ældre.
+     * Om natten går den mod sit hul eller sover. Den kan dø både dag og nat.
+     */
     public void act(World world) {
         if (!world.contains(this)) return;
         if (world.isDay()) {

@@ -8,7 +8,6 @@ import itumulator.executable.DisplayInformation;
 import itumulator.executable.Program;
 import plants.Berry;
 import plants.Grass;
-import itumulator.world.Location;
 import itumulator.world.World;
 import util.InputFile;
 import util.WorldLoader;
@@ -36,7 +35,6 @@ public class Main {
         setDisplay(p, Berry.class, Color.white, "bush-berries");
         p.show();
     }
-
     private static void setDisplay(Program p, Class<?> type, Color color, String image) {
         p.setDisplayInformation(type, new DisplayInformation(color, image));
     }

@@ -11,6 +11,11 @@ import java.util.*;
 import java.util.List;
 import animals.Rabbit;
 
+/**
+ * Ulve lever i flokke (Pack) og følger flokkens leder.
+ * Om dagen spiser de ådsler og jager kaniner, og lederen kan grave en hule.
+ * Om natten går flokken ind i hulen hvor ulvene kan få unger.
+ */
 public class Wolf extends Predator implements DynamicDisplayInformationProvider {
     boolean inHome = false;
     double burrowChance = 0.1;
@@ -34,6 +39,10 @@ public class Wolf extends Predator implements DynamicDisplayInformationProvider 
         return new DisplayInformation(Color.white, "wolf");
     }
 
+    /**
+     * Sætter et antal ulve på tilfældige frie felter.
+     * Alle ulve fra samme kald kommer i den samme nye flok.
+     */
     public static void spawn(int amount, World world) {
         int placed = 0;
         Pack pack = new Pack();
@@ -45,6 +54,7 @@ public class Wolf extends Predator implements DynamicDisplayInformationProvider 
         }
     }
 
+    /** Står der en voksen ulv fra en anden flok ved siden af, slås de to ulve. */
     public void checkFight(World world) {
         Location loc = world.getLocation(this);   
         Set<Wolf> wolves = world.getAll(Wolf.class, world.getSurroundingTiles(loc, 1));
@@ -56,6 +66,7 @@ public class Wolf extends Predator implements DynamicDisplayInformationProvider 
         }
     }
 
+    /** To ulve slås. Begge mister 20 energi og kan dø af det. */
     public void fight(Wolf enemy, World world) {
         this.decreaseEnergy(20);
         enemy.decreaseEnergy(20);
@@ -64,6 +75,10 @@ public class Wolf extends Predator implements DynamicDisplayInformationProvider 
         enemy.checkDeath(world);
     }
 
+    /**
+     * Ulven går et skridt mod flokkens leder. Er ulven selv lederen
+     * eller er den alene, går den bare et tilfældigt sted hen.
+     */
     public void moveTowardsPack(Wolf wolf, World world) {
         if (pack.getMembers().size() <= 1) {
             move(wolf, world);
@@ -79,6 +94,10 @@ public class Wolf extends Predator implements DynamicDisplayInformationProvider 
         stepToward(world, world.getLocation(leader));
     }
 
+    /**
+     * Kun flokkens leder kan grave en hule, og kun hvis flokken ikke har en.
+     * Med en lille chance graver lederen hulen der hvor den står.
+     */
     public void burrow(World world) {
         if (this != pack.getMembers().getFirst()) return;
         if (this.inHome || pack.getHome() != null) return;
@@ -90,6 +109,10 @@ public class Wolf extends Predator implements DynamicDisplayInformationProvider 
         }
     }
 
+    /**
+     * Ulven går et skridt mod flokkens hule. Står den på hulen, går den ind og forsvinder
+     * fra kortet. Giver false hvis flokken ikke har en hule.
+     */
     public boolean moveToHome(World world) {
         if (inHome) return true;
         Location loc = world.getLocation(this);
@@ -108,6 +131,7 @@ public class Wolf extends Predator implements DynamicDisplayInformationProvider 
 
 
 
+    /** Ulven kommer ud af hulen igen hvis der ikke står noget oven på hulen. */
     public void exitHome(World world) {
         Location holeLoc = pack.getHome();
         if (world.isTileEmpty(holeLoc)) {
@@ -117,6 +141,10 @@ public class Wolf extends Predator implements DynamicDisplayInformationProvider 
         }
     }
 
+    /**
+     * Er ulven i hulen sammen med en anden ulv fra flokken og har over 30 energi, kan den
+     * med en vis chance få en unge ved siden af hulen. Ungen kommer med i flokken. Det koster 30 energi.
+     */
     public void reproduce(World world) {
         if (!this.canReproduce || this.energy <= 30) return;
         if (!hasPackMateInHome()) return;
@@ -134,6 +162,7 @@ public class Wolf extends Predator implements DynamicDisplayInformationProvider 
         }
     }
 
+    /** Tjekker om en anden ulv fra flokken også er inde i hulen. */
     private boolean hasPackMateInHome() {
         for (Wolf member : pack.getMembers()) {
             if (member != this && member.inHome) {
@@ -143,6 +172,7 @@ public class Wolf extends Predator implements DynamicDisplayInformationProvider 
         return false;
     }
 
+    /** Når ulven dør, bliver den også taget ud af sin flok. */
     @Override
     public void die(World world) {
         pack.remove(this);
@@ -151,6 +181,11 @@ public class Wolf extends Predator implements DynamicDisplayInformationProvider 
 
     }
 
+    /**
+     * Det ulven gør hver runde. Om dagen kommer den ud af hulen, slås med fremmede ulve,
+     * spiser ådsler eller jager, og ellers følger den flokken. Lederen kan grave en hule.
+     * Om natten går ulven i hulen og kan få unger. Har flokken ingen hule, sover den hvor den står.
+     */
     public void act(World world) {
         if (!world.contains(this)) return;
         if (world.isDay()) {
