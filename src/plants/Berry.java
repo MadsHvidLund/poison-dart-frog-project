@@ -3,7 +3,6 @@ package plants;
 import itumulator.executable.DisplayInformation;
 import itumulator.simulator.WorldObject;
 import itumulator.world.Location;
-import itumulator.world.NonBlocking;
 import itumulator.world.World;
 import itumulator.executable.DynamicDisplayInformationProvider;
 
@@ -14,7 +13,7 @@ import java.awt.*;
  * og så vokser der nye bær frem i starten af en ny dag.
  */
 public class Berry extends WorldObject implements DynamicDisplayInformationProvider {
-    private static final double GROW_CHANCE = 1;
+    private static double growChance = 1;
     boolean hasBerries = true;
 
     /** Hver runde tjekker busken om bærrene skal vokse frem igen. */
@@ -42,7 +41,7 @@ public class Berry extends WorldObject implements DynamicDisplayInformationProvi
 
     /** Er bærrene spist, vokser der nye frem i starten af den næste dag. */
     public void regrow(World world) {
-        if(world.getCurrentTime() == 1 && !hasBerries && rand.nextDouble() < GROW_CHANCE) {
+        if(world.getCurrentTime() == 1 && !hasBerries && rand.nextDouble() < growChance) {
             hasBerries = true;
         }
     }

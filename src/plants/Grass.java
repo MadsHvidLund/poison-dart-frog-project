@@ -11,10 +11,10 @@ import java.util.*;
  * Græsset ligger på jorden (NonBlocking) så dyr kan stå oven på det.
  */
 public class Grass extends WorldObject implements NonBlocking {
-    private static final Random rand = new Random();
-    private static final double GROW_CHANCE = 0.03;
-    private static final int MIN_GRASS = 2;
-    private static final int REGROW_AMOUNT = 2;
+    private static Random rand = new Random();
+    private static double growChance = 0.03;
+    private static int minGrass = 2;
+    private static int regrowAmount = 2;
 
     /** Hver runde kan græsset brede sig. */
     @Override
@@ -39,7 +39,7 @@ public class Grass extends WorldObject implements NonBlocking {
      * hvor der ikke allerede ligger noget på jorden.
      */
     public void grow(World world) {
-        if (rand.nextDouble() >= GROW_CHANCE) {
+        if (rand.nextDouble() >= growChance) {
             return;
         }
 
@@ -85,8 +85,8 @@ public class Grass extends WorldObject implements NonBlocking {
      */
     public void eaten(World world) {
         world.delete(this);
-        if (count(world) <= MIN_GRASS) {
-            spawn(REGROW_AMOUNT, world);
+        if (count(world) <= minGrass) {
+            spawn(regrowAmount, world);
         }
     }
 
